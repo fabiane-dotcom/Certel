@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CERTEL — Checklist de Visita Regional v5.0</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--navy:#1B2A4A;--accent:#3B5998;--light:#EDF1F7;--green:#2E7D32;--yellow:#F57F17;--red:#C62828;--gray:#666;--border:#D0D5DD;--lighter:#F5F7FB}
+body{font-family:'Inter','Segoe UI',system-ui,sans-serif;background:#fff;color:#333;line-height:1.5}
+.app{max-width:800px;margin:0 auto;padding:0 16px 40px}
+.header{background:var(--navy);margin:0 -16px;padding:24px 24px 16px}
+.header h1{color:#fff;font-size:22px;font-weight:700}
+.header p{color:#94A3C0;margin:4px 0 16px;font-size:14px}
+.steps{display:flex;gap:4px}
+.step-btn{flex:1;padding:8px 4px;border:none;border-radius:6px;font-size:12px;cursor:pointer;transition:all .15s;font-family:inherit}
+.step-btn.active{background:#fff;color:var(--navy);font-weight:700}
+.step-btn:not(.active){background:rgba(255,255,255,.12);color:rgba(255,255,255,.6);font-weight:400}
+.scorebar{background:var(--light);border-radius:10px;padding:12px 16px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.scorebar .big{font-size:28px;font-weight:800}.scorebar .of{font-size:14px;color:var(--gray)}
+.pill{font-weight:700;padding:3px 10px;border-radius:20px;font-size:13px;display:inline-block}
+.section{margin-bottom:16px;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.section-header{width:100%;padding:14px 18px;background:var(--navy);color:#fff;border:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:600;font-family:inherit;text-align:left}
+.section-header .arrow{font-size:18px;transition:transform .2s}
+.section-header .arrow.open{transform:rotate(180deg)}
+.section-body{padding:16px;background:#fff}
+.section-body.hidden{display:none}
+input,select,textarea{width:100%;padding:8px 12px;border:1px solid var(--border);border-radius:6px;font-size:14px;font-family:inherit}
+textarea{resize:vertical;min-height:80px}
+label{font-size:12px;font-weight:600;color:var(--navy);margin-bottom:4px;display:block}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}
+.row.mt0{margin-top:0}
+.field{flex:1 1 200px;min-width:0}
+.score-btns{display:flex;gap:6px;flex-wrap:wrap}
+.score-btn{padding:6px 12px;border-radius:6px;cursor:pointer;font-size:12px;min-width:90px;transition:all .15s;font-family:inherit;text-align:center}
+.item{padding:12px 0;border-bottom:1px solid var(--border)}
+.item:last-child{border-bottom:none}
+.item-row{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px}
+.item-ref{font-weight:700;color:var(--navy);font-size:14px;min-width:28px}
+.item-body{flex:1}
+.item-body p{margin:0 0 8px;font-size:14px;line-height:1.4}
+.item-fields{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.item-fields input{flex:1 1 120px;font-size:13px}
+.item-obs{margin-top:8px;font-size:12px}
+.svc-row{padding:10px 0;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.svc-row:last-child{border-bottom:none}
+.svc-name{font-size:14px;min-width:180px}
+.svc-name.prio{font-weight:700}
+.svc-btn{padding:4px 12px;border-radius:20px;font-size:12px;cursor:pointer;font-family:inherit;transition:all .15s}
+.svc-foco{flex:1 1 150px;font-size:13px}
+.sacola-box{margin-top:16px;padding:16px;background:var(--light);border-radius:8px}
+.sacola-box h4{margin:0 0 8px;color:var(--navy);font-size:14px}
+.sacola-box .hint{font-size:11px;color:var(--gray);margin:0 0 12px}
+.sacola-row{display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap}
+.sacola-row input{font-size:12px}
+.acao-card{padding:16px;margin-bottom:12px;border-radius:8px;border:1px solid var(--border)}
+.acao-even{background:var(--light)}
+.acao-card .title{font-weight:700;color:var(--navy);font-size:14px;margin-bottom:10px}
+.nav-row{display:flex;justify-content:space-between;margin-top:16px}
+.btn{padding:10px 28px;border-radius:8px;font-size:14px;cursor:pointer;font-family:inherit;border:none}
+.btn-primary{background:var(--navy);color:#fff;font-weight:600}
+.btn-outline{background:#fff;color:var(--navy);border:1px solid var(--border)}
+.btn-navy-outline{background:#fff;color:var(--navy);border:2px solid var(--navy);font-weight:600}
+.btn:disabled{background:var(--border);cursor:default}
+.summary-card{background:var(--light);border-radius:12px;padding:20px;margin-bottom:20px}
+.summary-card h3{margin:0 0 4px;color:var(--navy);font-size:18px}
+.summary-card .meta{margin:0 0 16px;color:var(--gray);font-size:13px}
+.summary-score{display:flex;align-items:center;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+.summary-score .num{font-size:42px;font-weight:800;text-align:center}
+.summary-score .num small{font-size:12px;color:var(--gray);font-weight:400;display:block}
+.summary-score .badge{padding:8px 16px;border-radius:8px;font-weight:700;font-size:15px}
+.bloco-pills{display:flex;gap:8px;flex-wrap:wrap}
+.bloco-pill{flex:1 1 130px;padding:10px;background:#fff;border-radius:8px;text-align:center}
+.bloco-pill .lbl{font-size:11px;color:var(--gray);margin-bottom:4px}
+.plan-summary{background:#fff;border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:16px}
+.plan-summary h4{margin:0 0 12px;color:var(--navy)}
+.plan-line{padding:8px 0;border-bottom:1px solid var(--border);font-size:13px}
+.email-btns{display:flex;gap:10px;flex-wrap:wrap}
+.email-btns .btn{flex:1 1 200px}
+.success-msg{margin-top:12px;padding:12px;background:#E8F5E9;border-radius:8px;color:var(--green);font-size:13px;font-weight:600;display:none}
+.hint-text{font-size:11px;color:var(--gray);margin-top:12px;line-height:1.5}
+.footer{margin-top:32px;padding:16px 0;border-top:1px solid var(--border);text-align:center;font-size:11px;color:var(--gray)}
+.rev-status-btns{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.rev-status-btn{padding:6px 14px;border-radius:20px;font-size:13px;cursor:pointer;font-family:inherit;transition:all .15s}
+.aval-btns{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.aval-btn{padding:8px 14px;border-radius:8px;font-size:13px;cursor:pointer;font-family:inherit;text-align:left;flex:1 1 200px;transition:all .15s}
+.aval-btn .t{font-weight:700}.aval-btn .d{font-size:11px;margin-top:2px;opacity:.8}
+.mini-pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.mini-pill{flex:1 1 140px;background:var(--light);border-radius:8px;padding:8px 12px;text-align:center}
+.mini-pill .lbl{font-size:11px;color:var(--gray)}
+.instrucao{font-size:12px;color:var(--gray);margin:0 0 12px;font-style:italic}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>
+const NAVY="#1B2A4A",ACCENT="#3B5998",GREEN="#2E7D32",YELLOW="#F57F17",RED="#C62828",GRAY="#666",BORDER="#D0D5DD";
+const ITEMS={
+resultado:[{id:"R1",desc:"Vendas acumuladas no trimestre vs. meta",pts:4,fields:["Realizado R$","Meta R$"]},{id:"R2",desc:"Taxa de conversão da loja (%)",pts:4,fields:["Loja %","Média rede %"]},{id:"R3",desc:"Ticket médio (R$)",pts:4,fields:["Loja R$","Média rede R$"]},{id:"R4",desc:"Giro de estoque (dias)",pts:4,fields:["Resultado dias","Meta: < 60 dias"]},{id:"R5",desc:"DRE acumulado vs. orçamento",pts:4,fields:["Resultado R$","Orçado R$"]}],
+compra:[{id:"C1",desc:"Gerente acompanha indicadores comerciais diariamente com registro documentado",pts:4},{id:"C2",desc:"Gerente aplica Mapa da Venda / RaioX para análise qualitativa do atendimento",pts:4},{id:"C3",desc:"Atendimento digital (WhatsApp/OTO): padrão estruturado da abordagem ao fechamento",pts:4},{id:"C4",desc:"Vendedor conduz fechamento presencial: trata objeções e propõe condições de pagamento",pts:3}],
+desejo:[{id:"D1",desc:"Abordagem ativa: vendedor se dirige ao cliente nos primeiros 60s com saudação e abertura",pts:5},{id:"D2",desc:"Sondagem: perguntas estruturadas para identificar necessidade real e potencial de compra",pts:5},{id:"D3",desc:"Apresentação de valor e venda adicional: conecta produto à necessidade + item complementar",pts:5},{id:"D4",desc:"Oferta de serviço no fechamento — garantia, seguro ou consórcio — por vendedores e ADM/caixa",pts:5},{id:"D5",desc:"Gerente repassa orientações e corrige o vendedor durante os atendimentos",pts:5},{id:"D6",desc:"Estudo de produto: mín. 3/vendedor/mês, com registro e acompanhamento do gerente",pts:5},{id:"D7",desc:"Reunião semanal: conduzida pelo gerente com pauta, ata registrada e assinada",pts:5},{id:"D8",desc:"Avaliação individual: feedbacks estruturados com cada vendedor — acertos, melhorias e ações",pts:5},{id:"D9",desc:"Apresentação pessoal: todos uniformizados conforme padrão Certel e com crachá",pts:5}],
+interesse:[{id:"I1",desc:"Circulação e fluxo: corredores livres e sequência lógica do percurso do cliente",pts:3},{id:"I2",desc:"Exposição de produtos: limpos, alinhados, etiquetados com preço e cartazamento atualizado",pts:4},{id:"I3",desc:"Ambientação: ambientes completos e habitados que estimulam o cliente",pts:3},{id:"I4",desc:"Posicionamento estratégico: produtos de maior giro/margem nas áreas de maior fluxo",pts:2}],
+atracao:[{id:"A1",desc:"Fachada e vitrine: identidade visual Certel, produto em destaque, preço visível",pts:4},{id:"A2",desc:"Entrada e ambiente: acesso desobstruído, produto isca no limiar, sonorização e temperatura",pts:4}]};
+const SERVICOS=["Spread ★","Garantia Estendida ★","Seguro Prestamista","Microsseguro","Consórcio Eletromóveis","Consórcio de Serviços","E-book / Leitura Premiada","Ativações (PRÉ/PÓS)","Crédito Pessoal"];
+const BLOCOS=[{key:"resultado",title:"Resultado",subtitle:"O que os números indicam?",pts:20,icon:"📊",instrucao:"Preencher antes da visita com dados do sistema."},{key:"compra",title:"Compra",subtitle:"A gestão converte potencial em resultado?",pts:15,icon:"🎯",instrucao:"Analisar com o gerente durante a visita."},{key:"desejo",title:"Desejo",subtitle:"O atendimento cria vontade de comprar?",pts:45,icon:"💡",instrucao:"Observar ao menos 2 atendimentos ao vivo."},{key:"interesse",title:"Interesse",subtitle:"O cliente encontra e se envolve?",pts:12,icon:"🔍",instrucao:"Percorrer corredores simulando o fluxo do cliente."},{key:"atracao",title:"Atração",subtitle:"A loja convida a entrar?",pts:8,icon:"🏪",instrucao:"Avaliar do lado externo antes de entrar."}];
+const SCALE=[{label:"Excelente",pct:1,color:GREEN,bg:"#E8F5E9"},{label:"Atende",pct:0.75,color:ACCENT,bg:"#E3F2FD"},{label:"Regular",pct:0.5,color:YELLOW,bg:"#FFF8E1"},{label:"Crítico",pct:0,color:RED,bg:"#FFEBEE"}];
+const STEPS=["Identificação","Avaliação","Plano de Ação","Revisita","Enviar"];
+
+let S={step:0,info:{filial:"",supervisor:"",emailSupervisor:"",gerente:"",emailGerente:"",data:new Date().toISOString().slice(0,10),scoreAnterior:""},scores:{},obs:{},fields:{},servicos:{},servicoFoco:{},indicadorPrioritario:"",sacola:[{vendedor:"",atend:"",fech:"",gerPres:""},{vendedor:"",atend:"",fech:"",gerPres:""},{vendedor:"",atend:"",fech:"",gerPres:""}],vendObs:"",lacuna:"",acoes:[{bloco:"",acao:"",resp:"",prazo:"",param:""},{bloco:"",acao:"",resp:"",prazo:"",param:""},{bloco:"",acao:"",resp:"",prazo:"",param:""}],revisita:[{status:"",evidencia:"",impacto:"",encaminhamento:""},{status:"",evidencia:"",impacto:"",encaminhamento:""},{status:"",evidencia:"",impacto:"",encaminhamento:""}],avalGeral:"",comentarios:"",secOpen:{},sent:false};
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function getItemScore(id){if(S.scores[id]===undefined)return null;const item=Object.values(ITEMS).flat().find(i=>i.id===id);const s=SCALE[S.scores[id]];return s.pct===0?0:Math.round(item.pts*s.pct);}
+function bs(key){const items=ITEMS[key],b=BLOCOS.find(x=>x.key===key);let t=0,a=0;items.forEach(i=>{const s=getItemScore(i.id);if(s!==null){t+=s;a++;}});return{total:t,answered:a,count:items.length,max:b.pts};}
+function ts(){return BLOCOS.reduce((a,b)=>a+bs(b.key).total,0);}
+function ta(){return BLOCOS.reduce((a,b)=>a+bs(b.key).answered,0);}
+function ti(){return BLOCOS.reduce((a,b)=>a+bs(b.key).count,0);}
+function cl(sc){return sc>=85?{label:"Conforme",color:GREEN,bg:"#E8F5E9"}:sc>=70?{label:"Atenção",color:YELLOW,bg:"#FFF8E1"}:{label:"Crítico",color:RED,bg:"#FFEBEE"};}
+function pillC(s,m){const p=m>0?s/m:0;return p>=.85?GREEN:p>=.7?YELLOW:RED;}
+function pill(s,m){const c=pillC(s,m);return '<span class="pill" style="background:'+c+'18;color:'+c+'">'+s+' / '+m+'</span>';}
+
+// Harvest all text inputs into state before any re-render
+function harvest(){document.querySelectorAll('[data-bind]').forEach(el=>{const b=el.dataset.bind,v=el.value;
+  if(b.startsWith('info.'))S.info[b.slice(5)]=v;
+  else if(b.startsWith('obs.'))S.obs[b.slice(4)]=v;
+  else if(b.startsWith('field.'))S.fields[b.slice(6)]=v;
+  else if(b.startsWith('sfoco.')){const k=b.slice(6);S.servicoFoco[k]=v;}
+  else if(b.startsWith('sacola.')){const p=b.split('.');S.sacola[p[1]][p[2]]=v;}
+  else if(b.startsWith('acao.')){const p=b.split('.');S.acoes[p[1]][p[2]]=v;}
+  else if(b.startsWith('rev.')){const p=b.split('.');S.revisita[p[1]][p[2]]=v;}
+  else if(b==='indicadorPrioritario')S.indicadorPrioritario=v;
+  else if(b==='vendObs')S.vendObs=v;
+  else if(b==='lacuna')S.lacuna=v;
+  else if(b==='comentarios')S.comentarios=v;});}
+
+function sec(id,title,content,defOpen){if(defOpen===undefined)defOpen=true;const open=S.secOpen[id]!==undefined?S.secOpen[id]:defOpen;
+  return '<div class="section"><button class="section-header" onclick="togSec(\''+id+'\')"><span>'+title+'</span><span class="arrow '+(open?'open':'')+'">▾</span></button><div class="section-body '+(open?'':'hidden')+'">'+content+'</div></div>';}
+
+function render(){
+  const _ts=ts(),_ta=ta(),_ti=ti(),_cl=cl(_ts);let h='';
+  h+='<div class="header"><h1>CERTEL COOPERATIVA</h1><p>Checklist de Visita Regional — v5.0</p><div class="steps">'+STEPS.map((s,i)=>'<button class="step-btn '+(i===S.step?'active':'')+'" onclick="goStep('+i+')">'+s+'</button>').join('')+'</div></div>';
+  h+='<div class="scorebar"><div><span class="big" style="color:'+_cl.color+'">'+_ts+'</span><span class="of"> / 100</span><span class="pill" style="background:'+_cl.bg+';color:'+_cl.color+';margin-left:10px;font-size:12px">'+_cl.label+'</span></div><span style="font-size:12px;color:var(--gray)">'+_ta+'/'+_ti+' itens avaliados</span></div>';
+
+  if(S.step===0){
+    let c='<div class="row mt0"><div class="field"><label>Filial</label><input data-bind="info.filial" value="'+esc(S.info.filial)+'" placeholder="Nome da filial"></div><div class="field"><label>Data</label><input type="date" data-bind="info.data" value="'+S.info.data+'"></div></div>';
+    c+='<div class="row"><div class="field"><label>Supervisor Regional</label><input data-bind="info.supervisor" value="'+esc(S.info.supervisor)+'"></div><div class="field"><label>E-mail do Supervisor</label><input type="email" data-bind="info.emailSupervisor" value="'+esc(S.info.emailSupervisor)+'" placeholder="supervisor@certel.com.br"></div></div>';
+    c+='<div class="row"><div class="field"><label>Gerente da Filial</label><input data-bind="info.gerente" value="'+esc(S.info.gerente)+'"></div><div class="field"><label>E-mail do Gerente</label><input type="email" data-bind="info.emailGerente" value="'+esc(S.info.emailGerente)+'" placeholder="gerente@certel.com.br"></div></div>';
+    c+='<div class="row"><div class="field"><label>Score anterior</label><input data-bind="info.scoreAnterior" value="'+esc(S.info.scoreAnterior)+'" placeholder="__ / 100"></div><div class="field"><label>Indicador prioritário desta visita</label><input data-bind="indicadorPrioritario" value="'+esc(S.indicadorPrioritario)+'"></div></div>';
+    h+=sec('ident','📋 Identificação da Visita',c);
+    let sv='<p style="font-size:12px;color:var(--gray);margin-top:0">Preencher antes da visita. Prioridade: Spread e Garantia Estendida.</p>';
+    SERVICOS.forEach(function(s){var p=s.includes('★'),st=S.servicos[s],k=esc(s),foco='';if(st==='fora')foco='<input class="svc-foco" data-bind="sfoco.'+k+'" value="'+esc(S.servicoFoco[s]||'')+'" placeholder="Foco / orientação ao gerente">';
+      sv+='<div class="svc-row"><span class="svc-name '+(p?'prio':'')+'">'+s+'</span><div style="display:flex;gap:6px"><button class="svc-btn" onclick="setSvc(\''+k+'\',\'meta\')" style="border:'+(st==='meta'?'none':'1px solid var(--border)')+';background:'+(st==='meta'?GREEN+'18':'#fff')+';color:'+(st==='meta'?GREEN:GRAY)+';font-weight:'+(st==='meta'?700:400)+'">✓ Na meta</button><button class="svc-btn" onclick="setSvc(\''+k+'\',\'fora\')" style="border:'+(st==='fora'?'none':'1px solid var(--border)')+';background:'+(st==='fora'?RED+'18':'#fff')+';color:'+(st==='fora'?RED:GRAY)+';font-weight:'+(st==='fora'?700:400)+'">⚠ Fora</button></div>'+foco+'</div>';});
+    h+=sec('svcs','📌 Serviços fora da meta',sv,false);
+    h+='<div class="nav-row" style="justify-content:flex-end"><button class="btn btn-primary" onclick="goStep(1)">Iniciar Avaliação →</button></div>';
+  }
+
+  if(S.step===1){
+    h+='<div class="mini-pills">'+BLOCOS.map(function(b){var _bs=bs(b.key);return '<div class="mini-pill"><div class="lbl">'+b.icon+' '+b.title+'</div>'+pill(_bs.total,b.pts)+'</div>';}).join('')+'</div>';
+    BLOCOS.forEach(function(b,bi){var _bs=bs(b.key),c='<p class="instrucao">'+b.instrucao+'</p>';
+      ITEMS[b.key].forEach(function(item,idx){var bg=idx%2===1?'var(--lighter)':'#fff',flds='';
+        if(item.fields)flds='<div class="item-fields">'+item.fields.map(function(f){var fk=item.id+'_'+f;return '<input data-bind="field.'+esc(fk)+'" value="'+esc(S.fields[fk]||'')+'" placeholder="'+f+'">';}).join('')+'</div>';
+        var btns='<div class="score-btns">'+SCALE.map(function(sc,si){var pts=sc.pct===0?0:Math.round(item.pts*sc.pct),sel=S.scores[item.id]===si;return '<button class="score-btn" onclick="setScore(\''+item.id+'\','+si+')" style="border:'+(sel?'2px solid '+sc.color:'1px solid var(--border)')+';background:'+(sel?sc.bg:'#fff')+';color:'+(sel?sc.color:GRAY)+';font-weight:'+(sel?700:400)+'">'+sc.label+' ('+pts+')</button>';}).join('')+'</div>';
+        c+='<div class="item" style="background:'+bg+'"><div class="item-row"><span class="item-ref">'+item.id+'</span><div class="item-body"><p>'+item.desc+'</p>'+flds+btns+'<input class="item-obs" data-bind="obs.'+item.id+'" value="'+esc(S.obs[item.id]||'')+'" placeholder="Observações..."></div></div></div>';});
+      if(b.key==='desejo'){c+='<div class="sacola-box"><h4>🛍️ Contagem de Sacola</h4><p class="hint">Benchmark: 3 atendimentos por 1 fechamento = 33% conversão</p>';
+        S.sacola.forEach(function(s,i){c+='<div class="sacola-row"><input style="flex:2 1 120px" data-bind="sacola.'+i+'.vendedor" value="'+esc(s.vendedor)+'" placeholder="Vendedor(a)"><input style="flex:1 1 60px" data-bind="sacola.'+i+'.atend" value="'+esc(s.atend)+'" placeholder="Atend."><input style="flex:1 1 60px" data-bind="sacola.'+i+'.fech" value="'+esc(s.fech)+'" placeholder="Fecham."><input style="flex:1 1 80px" data-bind="sacola.'+i+'.gerPres" value="'+esc(s.gerPres)+'" placeholder="Ger. presente?"></div>';});
+        c+='<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><input style="flex:1;font-size:12px" data-bind="vendObs" value="'+esc(S.vendObs)+'" placeholder="Vendedores observados ao vivo"><input style="flex:1;font-size:12px" data-bind="lacuna" value="'+esc(S.lacuna)+'" placeholder="Principal lacuna de método"></div></div>';}
+      h+=sec('bloco_'+b.key,b.icon+' Bloco '+b.title+' — '+b.subtitle+' ('+_bs.total+'/'+b.pts+')',c,bi===0);});
+    h+='<div class="nav-row"><button class="btn btn-outline" onclick="goStep(0)">← Voltar</button><button class="btn btn-primary" onclick="goStep(2)">Plano de Ação →</button></div>';
+  }
+
+  if(S.step===2){var c='<p style="font-size:12px;color:var(--gray);margin:0 0 16px">Cada ação com responsável, prazo e parâmetro de verificação. Assinar antes de sair da loja.</p>';
+    S.acoes.forEach(function(a,i){var opts=BLOCOS.map(function(b){return '<option value="'+b.title+'" '+(a.bloco===b.title?'selected':'')+'>'+b.title+'</option>';}).join('');
+      c+='<div class="acao-card '+(i%2===0?'acao-even':'')+'"><div class="title">Ação '+(i+1)+'</div><div class="row mt0"><div class="field" style="flex:0 0 100px"><label>Bloco</label><select data-bind="acao.'+i+'.bloco"><option value="">—</option>'+opts+'</select></div><div class="field" style="min-width:200px"><label>Ação a implementar</label><input data-bind="acao.'+i+'.acao" value="'+esc(a.acao)+'"></div></div><div class="row"><div class="field" style="flex:1 1 140px"><label>Responsável</label><input data-bind="acao.'+i+'.resp" value="'+esc(a.resp)+'"></div><div class="field" style="flex:0 0 130px"><label>Prazo</label><input type="date" data-bind="acao.'+i+'.prazo" value="'+a.prazo+'"></div><div class="field" style="flex:1 1 200px"><label>Parâmetro de verificação</label><input data-bind="acao.'+i+'.param" value="'+esc(a.param)+'" placeholder="O que será verificado na próxima visita"></div></div></div>';});
+    h+=sec('plano','📝 Plano de Ação — máximo 3 ações',c);
+    h+='<div class="nav-row"><button class="btn btn-outline" onclick="goStep(1)">← Voltar</button><button class="btn btn-primary" onclick="goStep(3)">Revisita →</button></div>';}
+
+  if(S.step===3){var c='<p style="font-size:12px;color:var(--gray);margin:0 0 16px">Preencher na visita seguinte, antes do novo checklist. Avaliar se o gerente executou as ações pactuadas.</p>';
+    S.revisita.forEach(function(r,i){var sts=[{v:"Executada",c:GREEN},{v:"Parcial",c:YELLOW},{v:"Não executada",c:RED}];
+      c+='<div class="acao-card '+(i%2===0?'acao-even':'')+'"><div class="title">Ação '+(i+1)+'</div><div><label>Status</label><div class="rev-status-btns">'+sts.map(function(o){return '<button class="rev-status-btn" onclick="setRevSt('+i+',\''+o.v+'\')" style="border:'+(r.status===o.v?'2px solid '+o.c:'1px solid var(--border)')+';background:'+(r.status===o.v?o.c+'18':'#fff')+';color:'+(r.status===o.v?o.c:GRAY)+';font-weight:'+(r.status===o.v?700:400)+'">'+o.v+'</button>';}).join('')+'</div></div><div class="row"><div class="field" style="min-width:150px"><label>Evidência verificada</label><input data-bind="rev.'+i+'.evidencia" value="'+esc(r.evidencia)+'"></div><div class="field" style="min-width:150px"><label>Impacto observado</label><input data-bind="rev.'+i+'.impacto" value="'+esc(r.impacto)+'"></div><div class="field" style="flex:0 0 140px"><label>Encaminhamento</label><select data-bind="rev.'+i+'.encaminhamento"><option value="">—</option><option value="Manter" '+(r.encaminhamento==='Manter'?'selected':'')+'>Manter</option><option value="Ajustar prazo" '+(r.encaminhamento==='Ajustar prazo'?'selected':'')+'>Ajustar prazo</option><option value="Escalar" '+(r.encaminhamento==='Escalar'?'selected':'')+'>Escalar</option></select></div></div></div>';});
+    var avalO=[{v:"Executado integralmente",c:GREEN,d:"Seguir ciclo normal"},{v:"Parcialmente executado",c:YELLOW,d:"Ajustar prazos e reforçar"},{v:"Não executado",c:RED,d:"Escalar para gestão regional"}];
+    c+='<div style="margin-top:16px"><label>Avaliação geral da execução</label><div class="aval-btns">'+avalO.map(function(o){return '<button class="aval-btn" onclick="setAval(\''+o.v+'\')" style="border:'+(S.avalGeral===o.v?'2px solid '+o.c:'1px solid var(--border)')+';background:'+(S.avalGeral===o.v?o.c+'18':'#fff')+';color:'+(S.avalGeral===o.v?o.c:'#555')+';font-weight:'+(S.avalGeral===o.v?700:400)+'"><div class="t">'+o.v+'</div><div class="d">'+o.d+'</div></button>';}).join('')+'</div><label>Comentários do supervisor</label><textarea data-bind="comentarios" placeholder="Observações gerais sobre a visita...">'+esc(S.comentarios)+'</textarea></div>';
+    h+=sec('revisita','🔄 Revisita — Checagem do Plano Anterior',c);
+    h+='<div class="nav-row"><button class="btn btn-outline" onclick="goStep(2)">← Voltar</button><button class="btn btn-primary" onclick="goStep(4)">Enviar →</button></div>';}
+
+  if(S.step===4){var inf=S.info,varH='';
+    if(inf.scoreAnterior){var d=_ts-parseInt(inf.scoreAnterior),dc=d>=0?GREEN:RED;varH='<div style="font-size:13px;color:var(--gray)">Anterior: '+esc(inf.scoreAnterior)+' — Variação: <strong style="color:'+dc+'">'+(d>=0?'+':'')+d+'</strong></div>';}
+    h+='<div class="summary-card"><h3>'+(esc(inf.filial)||'Filial não informada')+'</h3><p class="meta">'+inf.data+' — Supervisor: '+(esc(inf.supervisor)||'—')+' — Gerente: '+(esc(inf.gerente)||'—')+'</p><div class="summary-score"><div><div class="num" style="color:'+_cl.color+'">'+_ts+'<small>/ 100 pontos</small></div></div><div class="badge" style="background:'+_cl.bg+';color:'+_cl.color+'">'+_cl.label+'</div>'+varH+'</div><div class="bloco-pills">'+BLOCOS.map(function(b){var _bs=bs(b.key);return '<div class="bloco-pill"><div class="lbl">'+b.icon+' '+b.title+'</div>'+pill(_bs.total,b.pts)+'</div>';}).join('')+'</div></div>';
+    if(S.acoes.some(function(a){return a.acao;})){h+='<div class="plan-summary"><h4>📝 Plano de Ação</h4>';var n=0;S.acoes.filter(function(a){return a.acao;}).forEach(function(a){n++;h+='<div class="plan-line"><strong>'+n+'. ['+esc(a.bloco)+']</strong> '+esc(a.acao)+' — <span style="color:var(--gray)">Resp: '+esc(a.resp)+' | Prazo: '+a.prazo+' | Verif: '+esc(a.param)+'</span></div>';});h+='</div>';}
+    var ec='<div class="row mt0" style="margin-bottom:16px"><div class="field"><label>E-mail do Supervisor</label><input type="email" data-bind="info.emailSupervisor" value="'+esc(inf.emailSupervisor)+'" placeholder="supervisor@certel.com.br"></div><div class="field"><label>E-mail do Gerente</label><input type="email" data-bind="info.emailGerente" value="'+esc(inf.emailGerente)+'" placeholder="gerente@certel.com.br"></div></div><div class="email-btns"><button class="btn btn-primary" onclick="sendEmail()">📧 Abrir no cliente de e-mail</button><button class="btn btn-navy-outline" onclick="copyContent()">📋 Copiar conteúdo</button></div><div class="success-msg" id="sent-msg">✓ E-mail preparado! Verifique seu cliente de e-mail para enviar.</div><p class="hint-text">O botão "Abrir no cliente de e-mail" abre seu aplicativo padrão (Outlook, Gmail, etc.) com o checklist completo no corpo do e-mail, endereçado ao supervisor e ao gerente. Se o corpo for muito longo, use "Copiar conteúdo" e cole manualmente no e-mail.</p>';
+    h+=sec('email','✉️ Enviar por E-mail',ec);
+    h+='<div class="nav-row" style="justify-content:flex-start"><button class="btn btn-outline" onclick="goStep(3)">← Voltar</button></div>';}
+
+  h+='<div class="footer">Instrumento Metta Brasil — Consultoria Comercial · Versão 5.0 · Junho 2026 · Uso interno Certel</div>';
+  document.getElementById('app').innerHTML=h;
+  if(S.sent){var m=document.getElementById('sent-msg');if(m)m.style.display='block';}
+}
+
+function goStep(n){harvest();S.step=n;render();window.scrollTo(0,0);}
+function togSec(id){harvest();S.secOpen[id]=S.secOpen[id]!==undefined?!S.secOpen[id]:false;render();}
+function setScore(id,v){harvest();S.scores[id]=v;render();}
+function setSvc(s,v){harvest();S.servicos[s]=v;render();}
+function setRevSt(i,v){harvest();S.revisita[i].status=v;render();}
+function setAval(v){harvest();S.avalGeral=v;render();}
+
+function genBody(){harvest();var inf=S.info,_ts=ts(),_cl=cl(_ts);
+  var b='CERTEL COOPERATIVA — Checklist de Visita Regional v5.0\n'+'='.repeat(55)+'\n\nFilial: '+inf.filial+'\nData: '+inf.data+'\nSupervisor: '+inf.supervisor+'\nGerente: '+inf.gerente+'\nScore anterior: '+(inf.scoreAnterior||'—')+'\n\nPONTUAÇÃO TOTAL: '+_ts+' / 100 — '+_cl.label+'\n'+'─'.repeat(55)+'\n\n';
+  BLOCOS.forEach(function(bl){var _bs=bs(bl.key);b+=bl.title.toUpperCase()+' ('+bl.subtitle+'): '+_bs.total+' / '+_bs.max+'\n';
+    ITEMS[bl.key].forEach(function(item){var s=getItemScore(item.id),sl=S.scores[item.id]!==undefined?SCALE[S.scores[item.id]].label:'Não avaliado';b+='  '+item.id+': '+sl+' ('+(s!==null?s:'—')+' pts) — '+item.desc+'\n';if(S.obs[item.id])b+='    Obs: '+S.obs[item.id]+'\n';});b+='\n';});
+  b+='INDICADOR PRIORITÁRIO: '+(S.indicadorPrioritario||'—')+'\n\nSERVIÇOS FORA DA META:\n';
+  SERVICOS.forEach(function(s){var st=S.servicos[s];if(st==='fora')b+='  ⚠ '+s+' — FORA DA META'+(S.servicoFoco[s]?' — Foco: '+S.servicoFoco[s]:'')+'\n';else if(st==='meta')b+='  ✓ '+s+' — Na meta\n';});b+='\n';
+  if(S.vendObs)b+='Vendedores observados: '+S.vendObs+'\n';if(S.lacuna)b+='Principal lacuna: '+S.lacuna+'\n\n';
+  b+='PLANO DE AÇÃO:\n'+'─'.repeat(55)+'\n';S.acoes.forEach(function(a,i){if(a.acao)b+=(i+1)+'. ['+(a.bloco||'—')+'] '+a.acao+'\n   Responsável: '+(a.resp||'—')+' | Prazo: '+(a.prazo||'—')+'\n   Verificação: '+(a.param||'—')+'\n\n';});
+  if(S.revisita.some(function(r){return r.status;})){b+='\nREVISITA — CHECAGEM DO PLANO ANTERIOR:\n'+'─'.repeat(55)+'\n';S.revisita.forEach(function(r,i){if(r.status)b+=(i+1)+'. Status: '+r.status+' | Evidência: '+(r.evidencia||'—')+' | Impacto: '+(r.impacto||'—')+' | Encaminhamento: '+(r.encaminhamento||'—')+'\n';});if(S.avalGeral)b+='\nAvaliação geral: '+S.avalGeral+'\n';if(S.comentarios)b+='Comentários: '+S.comentarios+'\n';}
+  b+='\n'+'─'.repeat(55)+'\nInstrumento Metta Brasil — Consultoria Comercial — v5.0\n';return b;}
+
+function sendEmail(){harvest();var body=genBody(),subj='Checklist Certel — '+S.info.filial+' — '+S.info.data+' — Score: '+ts()+'/100',to=[S.info.emailSupervisor,S.info.emailGerente].filter(Boolean).join(',');
+  window.open('mailto:'+to+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body),'_blank');S.sent=true;var m=document.getElementById('sent-msg');if(m)m.style.display='block';}
+function copyContent(){harvest();navigator.clipboard.writeText(genBody()).then(function(){alert('Conteúdo copiado! Cole no corpo do e-mail.');});}
+
+render();
+</script>
+</body>
+</html>
